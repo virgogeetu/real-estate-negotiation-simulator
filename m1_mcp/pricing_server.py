@@ -53,12 +53,16 @@ from typing import Literal
 
 # FastMCP is the Pythonic way to build MCP servers
 # Install: pip install mcp
-from mcp.server.fastmcp import FastMCP
+# Newer MCP Python SDK releases renamed FastMCP to MCPServer; support both.
+try:
+    from mcp.server.mcpserver import MCPServer
+except ImportError:  # mcp 1.x
+    from mcp.server.fastmcp import FastMCP as MCPServer
 
 
 # ─── Initialize FastMCP Server ────────────────────────────────────────────────
 
-mcp = FastMCP(
+mcp = MCPServer(
     "real-estate-pricing"
 )
 
@@ -425,6 +429,53 @@ def calculate_discount(
         ),
         "negotiation_tips": tips,
         "data_source": "MCP Pricing Server (simulated market analysis)",
+    }
+
+# Exercise 1: walk-score tool.
+# Simulated scores for the demo ZIP codes; unknown ZIPs get plausible values.
+WALK_SCORE_DATA: dict[str, dict] = {
+    "78701": {"walk_score": 82, "transit_score": 47, "bike_score": 71},  # Downtown Austin
+    "78702": {"walk_score": 78, "transit_score": 41, "bike_score": 68},  # East Austin
+    "78703": {"walk_score": 56, "transit_score": 28, "bike_score": 49},  # Clarksville
+}
+
+
+def _walk_category(score: int) -> tuple[str, str]:
+    """Map a 0-100 walk score to the standard Walk Score category and summary."""
+    if score >= 90:
+        return "Walker's Paradise", "Daily errands do not require a car."
+    if score >= 70:
+        return "Very Walkable", "Most errands can be accomplished on foot."
+    if score >= 50:
+        return "Somewhat Walkable", "Some errands can be accomplished on foot."
+    if score >= 25:
+        return "Car-Dependent", "Most errands require a car."
+    return "Car-Dependent", "Almost all errands require a car."
+
+
+@mcp.tool()
+def get_walk_score(zip_code: str) -> dict:
+    """Get walkability, transit, and bike scores for a US ZIP code (0-100 scale).
+
+    Args:
+        zip_code: 5-digit US ZIP code, e.g. "78701".
+
+    Returns:
+        dict with zip_code, walk_score, transit_score, bike_score,
+        walk_category and a one-line summary.
+    """
+    data = WALK_SCORE_DATA.get(zip_code) or {
+        "walk_score": random.randint(30, 75),
+        "transit_score": random.randint(15, 50),
+        "bike_score": random.randint(25, 65),
+    }
+    category, summary = _walk_category(data["walk_score"])
+    return {
+        "zip_code": zip_code,
+        **data,
+        "walk_category": category,
+        "summary": summary,
+        "data_source": "MCP Pricing Server (simulated walkability data)",
     }
 
 

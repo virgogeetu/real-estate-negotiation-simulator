@@ -24,7 +24,7 @@
 
 # ── MCP (Model Context Protocol) ────────────────────────────────────────────
 # Core MCP library — client and server (FastMCP included)
-mcp>=1.0.0
+mcp>=1.0.0,<2   # 2.x renamed FastMCP -> MCPServer; the workshop code targets 1.x
 
 
 # ── LLM Providers ────────────────────────────────────────────────────────────

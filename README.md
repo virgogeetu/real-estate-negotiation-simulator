@@ -1,11 +1,52 @@
-# Real Estate Negotiation Workshop
-## Learn MCP · A2A · Google ADK
+# Real-Estate Negotiation Simulator: MCP, A2A and Google ADK
+
+> **Agentic AI course, Week 6: Agent Communication Protocols (MCP, A2A, ACP)**
+> My working copy of the class workshop. The base code, notes and exercises are by the course instructor, [Jeevendra Singh (jeev1992)](https://github.com/jeev1992/real-estate-negotiation-simulator), and the full commit history is kept. My own changes are listed in the next section.
+
+## About this project
+
+A buyer agent and a seller agent negotiate a house price. They get real-estate data from **MCP servers** (pricing, inventory), are built with **Google ADK**, and talk to each other over the **A2A (Agent-to-Agent) protocol**. Two modules cover this:
+
+- **M1, MCP:** building MCP servers and clients, the JSON-RPC handshake, tools, resources and prompts, and the stdio, SSE and streamable-HTTP transports.
+- **M2, ADK + A2A:** ADK agents, sequential, parallel and loop workflows, agent-as-tool, callbacks, sessions and state, Agent Cards, and an orchestrated multi-round negotiation.
+
+## What I did
+
+- **Exercise 1: added a new MCP tool.** I added `get_walk_score(zip_code)` to the pricing server ([`m1_mcp/pricing_server.py`](m1_mcp/pricing_server.py)). It returns walk, transit and bike scores with a category and summary, and agents discover it automatically.
+- **Debugged an SDK breaking change.** The MCP Python SDK 2.x renamed `FastMCP` to `MCPServer`, which breaks the workshop servers. I made the pricing server import work with both versions and pinned `mcp<2` in `requirements.txt` so the whole workshop installs cleanly.
+- **Improved MCP debugging.** The handshake demo ([`m1_mcp/demos/01_initialize_handshake.py`](m1_mcp/demos/01_initialize_handshake.py)) now captures the server's stderr and shows it when the server exits, instead of failing with a bare "server closed stdout".
+- I worked through the M1 protocol demos and the M2 ADK/A2A demos and exercises.
+
+## Skills practiced
+
+| Area | Specifics |
+|---|---|
+| Model Context Protocol | FastMCP servers, tool/resource/prompt primitives, JSON-RPC lifecycle, stdio / SSE / streamable-HTTP transports, multi-server agents, failure handling |
+| Agent-to-Agent (A2A) | Agent Cards, task lifecycle on the wire, context threading, parts and artifacts, multi-round client |
+| Google ADK | `LlmAgent`, Sequential/Parallel/Loop agents, agent-as-tool, callbacks (budget caps, guardrails), sessions and state, event streams |
+| Agent safety | Prompt-injection defense, stuck-negotiation detection, human-in-the-loop approval |
+| Engineering | Dependency pinning, diagnosing breaking library changes, debuggable subprocess I/O |
+
+## Quick check
+
+```bash
+pip install -r requirements.txt
+python m1_mcp/pricing_server.py --check        # lists tools incl. get_walk_score
+python m1_mcp/demos/01_initialize_handshake.py # raw MCP handshake, no API key needed
+```
+
+---
+
+## Original project documentation
+
+## Real Estate Negotiation Workshop
+### Learn MCP · A2A · Google ADK
 
 A **4-hour hands-on workshop** teaching modern AI agent frameworks through a concrete, runnable project: an autonomous real estate negotiation between a Buyer Agent and a Seller Agent.
 
 ---
 
-## What You'll Learn
+### What You'll Learn
 
 | Concept | What It Is | How We Use It |
 |---|---|---|
@@ -15,7 +56,7 @@ A **4-hour hands-on workshop** teaching modern AI agent frameworks through a con
 
 ---
 
-## The Scenario
+### The Scenario
 
 **Property**: 742 Evergreen Terrace, Austin, TX 78701
 *(4 BR / 3 BA / 2,400 sqft / Single Family / Built 2005)*
@@ -29,7 +70,7 @@ The negotiation runs for a maximum of **5 rounds**. Agents use real market data 
 
 ---
 
-## Project Structure
+### Project Structure
 
 Folders are numbered in teaching order. Each module introduces one new concept.
 
@@ -70,14 +111,14 @@ real-estate-negotiation-simulator/
 
 If module files feel overwhelming, start with the README inside each module folder.
 
-### Deep-dive demos
+#### Deep-dive demos
 
 Modules 1 and 2 ship a `demos/` folder of small, single-purpose, runnable scripts that crack open the protocols on the wire — designed to pair with the `notes/` reference docs. See each module README for the per-demo table:
 
 - [m1_mcp/demos/](m1_mcp/demos/) — MCP handshake, tool loop trace, primitives, content types, Streamable HTTP
 - [m2_adk_multiagents/adk_demos/](m2_adk_multiagents/adk_demos/) — ADK concept demos (basic agent, MCP tools, sessions, sequential, parallel, loop, agent-as-tool, callbacks, event stream) + A2A protocol scripts (wire format, context threading, parts/artifacts)
 
-### Notes live inside each module
+#### Notes live inside each module
 
 Each module has a `notes/` subfolder with reference documentation. There are
 two flavors: **demo study notes** (read while running the demos, narrate
@@ -88,7 +129,7 @@ Every note has a header block stating its audience, prerequisites, what to
 read before/after it, and a 3-point TL;DR. Open any note — the first thing
 you'll see is whether it's the right one for you right now.
 
-#### Recommended reading order
+##### Recommended reading order
 
 | When | Read | Why |
 |---|---|---|
@@ -103,9 +144,9 @@ Module 2 has three notes because it spans two distinct topics: the A2A protocol 
 
 ---
 
-## Quick Start
+### Quick Start
 
-### 1. Prerequisites
+#### 1. Prerequisites
 
 - Python 3.10+
 - Node.js 18+ (for GitHub MCP demo in Module 1 only)
@@ -116,7 +157,7 @@ python --version  # should be 3.10+
 node --version    # should be 18+
 ```
 
-### 2. Clone or open this repo
+#### 2. Clone or open this repo
 
 ```bash
 # If you already have the repo, skip this step
@@ -124,7 +165,7 @@ git clone <your-repo-url>
 cd real-estate-negotiation-simulator
 ```
 
-### 3. Create a virtual environment
+#### 3. Create a virtual environment
 
 **Windows (PowerShell):**
 ```powershell
@@ -136,7 +177,7 @@ python -m venv .venv
 python3 -m venv .venv
 ```
 
-### 4. Activate the virtual environment
+#### 4. Activate the virtual environment
 
 **Windows (PowerShell):**
 ```powershell
@@ -156,14 +197,14 @@ source .venv/bin/activate
 > **Tip**: Your prompt will change to show `(.venv)` when the environment is active.
 > To deactivate at any time, run `deactivate`.
 
-### 5. Install dependencies
+#### 5. Install dependencies
 
 ```bash
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-### 6. Configure API keys
+#### 6. Configure API keys
 
 **Windows (PowerShell):**
 ```powershell
@@ -181,7 +222,7 @@ OPENAI_API_KEY=sk-your-key-here
 GITHUB_TOKEN=ghp-your-token-here   # Optional — Module 1 GitHub demo only
 ```
 
-### 7. Run a smoke test
+#### 7. Run a smoke test
 
 ```bash
 # Smoke test — run the MCP pricing server standalone
@@ -190,7 +231,7 @@ python m1_mcp/pricing_server.py
 
 If it runs cleanly, your Python environment is ready.
 
-### 8. Run the Workshop Modules in Order
+#### 8. Run the Workshop Modules in Order
 
 ```bash
 # MODULE 1: MCP protocol
@@ -216,7 +257,7 @@ python m2_adk_multiagents/adk_demos/a2a_12_parts_and_artifacts.py --seller-url h
 python m2_adk_multiagents/a2a_13_orchestrated_negotiation.py
 ```
 
-### 9. Module Exercises
+#### 9. Module Exercises
 
 Module 1 and Module 2 ship hands-on exercises with complete, runnable solutions. **These are designed for the 2-hour follow-up review session** held a few days after the workshop — students attempt them as homework, the instructor walks through each solution and runs it live in class.
 
@@ -238,11 +279,11 @@ Each solution lives in its module's `solution/` folder as a self-contained, runn
 
 ---
 
-## Module Run Reference
+### Module Run Reference
 
 One-line summary of every runnable file in the workshop, grouped by module. Use this as a quick lookup or as slide content.
 
-### Module 1 — MCP (give agents real tools)
+#### Module 1 — MCP (give agents real tools)
 
 | # | Run | What it means (one line) |
 |---|---|---|
@@ -256,7 +297,7 @@ One-line summary of every runnable file in the workshop, grouped by module. Use 
 | 8 | `python m1_mcp/demos/04_content_types.py` | Inline server returning each Content block kind (text / image / embedded resource) so you see the JSON shapes. |
 | 9 | `python m1_mcp/demos/05_streamable_http_transport.py --serve` *(then `--client`)* | Same MCP protocol over **Streamable HTTP** — the spec's recommended replacement for raw SSE. |
 
-### Module 2 — Google ADK + A2A (multi-agent orchestration)
+#### Module 2 — Google ADK + A2A (multi-agent orchestration)
 
 **ADK demos — interactive Web UI** (`adk web m2_adk_multiagents/adk_demos/`)
 
@@ -291,9 +332,9 @@ One-line summary of every runnable file in the workshop, grouped by module. Use 
 
 ---
 
-## Architecture Deep Dive
+### Architecture Deep Dive
 
-### ADK + A2A Flow
+#### ADK + A2A Flow
 
 ```
 adk web --a2a m2_adk_multiagents/negotiation_agents/
@@ -317,7 +358,7 @@ A2A endpoints (auto-generated):
   POST /seller_agent
 ```
 
-### MCP Data Flow
+#### MCP Data Flow
 
 ```
 BUYER AGENT                     MCP Protocol                PRICING SERVER
@@ -332,7 +373,7 @@ await call_tool(
  $425K."
 ```
 
-### A2A Message Exchange
+#### A2A Message Exchange
 
 ```
 Round 1: BUYER  ──[OFFER: $425,000]──────────────────────────────► SELLER
@@ -347,7 +388,7 @@ Round 3: BUYER ◄──[ACCEPT: $449,000]────────────�
 
 ---
 
-## Workshop Schedule (4 Hours)
+### Workshop Schedule (4 Hours)
 
 The full 97-slide deck ships as a PDF in the repo root.
 
@@ -362,9 +403,9 @@ The full 97-slide deck ships as a PDF in the repo root.
 
 ---
 
-## Running the MCP Servers Manually
+### Running the MCP Servers Manually
 
-### Inspect Available Tools
+#### Inspect Available Tools
 
 ```python
 import asyncio
@@ -384,7 +425,7 @@ asyncio.run(inspect_server("m1_mcp/pricing_server.py"))
 asyncio.run(inspect_server("m1_mcp/inventory_server.py"))
 ```
 
-### SSE Mode (Multiple Clients)
+#### SSE Mode (Multiple Clients)
 
 ```bash
 # Terminal 1 — start servers
@@ -408,9 +449,9 @@ asyncio.run(test())
 
 ---
 
-## Customization Guide
+### Customization Guide
 
-### Change the Property
+#### Change the Property
 
 Edit these values in `m2_adk_multiagents/negotiation_agents/buyer_agent/agent.py` and `seller_agent/agent.py`:
 
@@ -423,7 +464,7 @@ MINIMUM_PRICE = 475_000
 
 Add the property to `m1_mcp/pricing_server.py`'s `PROPERTY_DATABASE`.
 
-### Add a New MCP Tool
+#### Add a New MCP Tool
 
 In `m1_mcp/pricing_server.py`:
 
@@ -439,7 +480,7 @@ def get_neighborhood_score(zip_code: str) -> dict:
     }
 ```
 
-### Change Negotiation Strategy
+#### Change Negotiation Strategy
 
 In `m2_adk_multiagents/negotiation_agents/buyer_agent/agent.py`, modify the `instruction` string:
 
@@ -448,13 +489,13 @@ In `m2_adk_multiagents/negotiation_agents/buyer_agent/agent.py`, modify the `ins
 # Or add: "Always ask for seller to cover closing costs"
 ```
 
-### Add a Mediator Agent
+#### Add a Mediator Agent
 
 Use ADK's workflow agents — wrap buyer, mediator, and seller as `sub_agents` of a `SequentialAgent` (or a custom routing agent) and orchestrate over A2A.
 
 ---
 
-## Key Files Reference
+### Key Files Reference
 
 | File | Key Element | What It Does |
 |---|---|---|
@@ -466,7 +507,7 @@ Use ADK's workflow agents — wrap buyer, mediator, and seller as `sub_agents` o
 
 ---
 
-## Troubleshooting
+### Troubleshooting
 
 **`ModuleNotFoundError: No module named 'mcp'`**
 ```bash

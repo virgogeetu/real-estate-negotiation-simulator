@@ -34,7 +34,12 @@ def send(proc: subprocess.Popen, payload: dict) -> None:
 def recv(proc: subprocess.Popen) -> dict:
     line = proc.stdout.readline()
     if not line:
-        raise RuntimeError("Server closed stdout")
+        stderr_output = proc.stderr.read()
+        raise RuntimeError(
+            f"Server closed stdout.\n\n"
+            f"Server stderr:\n{stderr_output}"
+        )
+
     msg = json.loads(line)
     print(f"\n<<< server -> client\n{json.dumps(msg, indent=2)}")
     return msg
@@ -45,7 +50,7 @@ def main() -> None:
         [sys.executable, str(PRICING_SERVER)],
         stdin=subprocess.PIPE,
         stdout=subprocess.PIPE,
-        stderr=subprocess.DEVNULL,
+        stderr=subprocess.PIPE,
         text=True,
         bufsize=1,
     )
